@@ -30,6 +30,7 @@ import { Sidebar } from '../components/Sidebar';
 import { RichTextRenderer } from '../components/RichTextRenderer';
 import { JargonBusterWidget } from '../components/JargonBusterWidget';
 import { KofiLessonBanner } from '../components/KofiLessonBanner';
+import { PlatformInsightSections, PlatformTaskSection } from '../components/PlatformLensSections';
 
 export const LessonView: React.FC = () => {
   const { lessonId } = useParams<{ lessonId: string }>();
@@ -84,7 +85,7 @@ export const LessonView: React.FC = () => {
     } else {
       if (hasQuiz && (!currentQuizScore || currentQuizScore < 60)) {
         document.getElementById('concept-quiz')?.scrollIntoView({ behavior: 'smooth' });
-        alert('Please pass the Concept Check Quiz below (at least 60% / 3 of 5 correct) to mark this lesson completed!');
+        alert('Please pass the quiz below (at least 60% correct) to mark this lesson completed!');
         return;
       }
       markLessonComplete(currentLesson.id);
@@ -111,19 +112,33 @@ export const LessonView: React.FC = () => {
 
   const currentFunFact =
     funFacts[currentLesson.id] ||
-    'You are building real, production-ready mobile engineering skills! Every line of code you write here is directly applicable to both personal projects and technical interview exams.';
+    'Knowing how the platform works underneath is what lets you debug strange build errors, pick the right package, and explain your choices in a design review or interview.';
 
   // Table of Contents anchors
+  const lens = currentLesson.lens;
+  const hasCode = Boolean(currentLesson.codeSnippet && currentLesson.codeSnippet.trim());
+  const codeLanguage = currentLesson.codeLanguage || 'dart';
+  const showDartPad = Boolean(currentLesson.dartPadCode) || (hasCode && codeLanguage === 'dart');
+  const hasExamAngle = currentLesson.examAlerts && currentLesson.examAlerts.length > 0;
+
   const tocItems = [
-    { id: 'goal', label: '1. Goal & Objectives' },
-    { id: 'explanation', label: '2. Simple Explanation' },
-    { id: 'analogy', label: '3. Real-World Analogy' },
-    { id: 'code-example', label: '4. Code Example' },
-    { id: 'walkthrough', label: '5. Step-by-Step Breakdown' },
-    { id: 'common-mistakes', label: '6. Common Traps & Fixes' },
-    { id: 'practice-task', label: '7. Hands-on Practice' },
-    { id: 'concept-quiz', label: '8. Concept Quiz' },
-  ];
+    { id: 'goal', label: 'Goal' },
+    { id: 'explanation', label: 'Simple Explanation' },
+    { id: 'analogy', label: 'Real-World Analogy' },
+    ...(lens
+      ? [
+          { id: 'under-the-hood', label: 'How It Works Under the Hood' },
+          { id: 'at-work', label: 'Where You Meet This at Work' },
+          { id: 'trade-offs', label: 'When to Use It, When Not To' },
+        ]
+      : []),
+    ...(hasCode ? [{ id: 'code-example', label: 'What It Looks Like in Code' }] : []),
+    { id: 'common-mistakes', label: 'Common Traps & Fixes' },
+    ...(lens ? [{ id: 'platform-task', label: 'Try It on the Platform' }] : []),
+    ...(currentLesson.practiceTask ? [{ id: 'practice-task', label: 'Optional Coding Drill' }] : []),
+    { id: 'concept-quiz', label: 'Check Your Understanding' },
+    ...(hasExamAngle ? [{ id: 'exam-angle', label: 'Exam & Interview Angle (Optional)' }] : []),
+  ].map((item, i) => ({ ...item, label: `${i + 1}. ${item.label}` }));
 
   return (
     <div className="flex min-h-screen bg-neutral-50/40 dark:bg-neutral-950/40">
@@ -213,7 +228,7 @@ export const LessonView: React.FC = () => {
           <div className="mt-6 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-                {currentModule?.id.toUpperCase()} • Lesson {currentLesson.order}
+                {currentModule?.shortLabel || currentModule?.id.toUpperCase()} • Lesson {currentLesson.order}
               </span>
 
               <span className="flex items-center gap-1 rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
@@ -239,17 +254,6 @@ export const LessonView: React.FC = () => {
             <div className="text-sm sm:text-base text-neutral-600 dark:text-neutral-300 leading-relaxed">
               <RichTextRenderer content={currentLesson.description} />
             </div>
-
-            {/* Exam Alerts (if any) */}
-            {currentLesson.examAlerts && currentLesson.examAlerts.length > 0 && (
-              <div className="space-y-2">
-                {currentLesson.examAlerts.map((alertText, idx) => (
-                  <Callout key={idx} type="exam" title="Company Exam Alert">
-                    <RichTextRenderer content={alertText} />
-                  </Callout>
-                ))}
-              </div>
-            )}
 
             {/* Interactive Jargon Buster Quick Widget */}
             <JargonBusterWidget />
@@ -320,7 +324,7 @@ export const LessonView: React.FC = () => {
                       <strong>2. Real-life comparison:</strong> &ldquo;{currentLesson.analogy.split('\n')[0]}&rdquo;
                     </p>
                     <p>
-                      <strong>3. The golden rule for exams &amp; jobs:</strong> Don&apos;t memorize syntax word-for-word. Focus on what happens when you press the button or type in the box!
+                      <strong>3. The golden rule:</strong> Don&apos;t memorize syntax word-for-word. Understand what the platform is doing for you, and you can always look the code up.
                     </p>
                   </div>
                 </div>
@@ -375,36 +379,46 @@ export const LessonView: React.FC = () => {
                 </div>
               </div>
 
-              {/* 4. Code Example */}
-              <section id="code-example" className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-                    Code Example
-                  </h3>
-                  <span className="text-xs text-neutral-400 font-mono">
-                    {currentLesson.codeLanguage || 'dart'}
-                  </span>
-                </div>
-                <CodeBlock
-                  code={currentLesson.codeSnippet}
-                  language={currentLesson.codeLanguage || 'dart'}
-                  showLineNumbers={true}
-                />
-              </section>
+              {/* Platform lens: how it works and where it fits */}
+              {lens && <PlatformInsightSections lens={lens} />}
+
+              {/* Code, shown as an illustration of the concept */}
+              {hasCode && (
+                <section id="code-example" className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+                      What It Looks Like in Code
+                    </h3>
+                    <span className="text-xs text-neutral-400 font-mono">
+                      {codeLanguage}
+                    </span>
+                  </div>
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    You do not need to memorise this. Read it to recognise the pattern when you meet it in a real project.
+                  </p>
+                  <CodeBlock
+                    code={currentLesson.codeSnippet || ''}
+                    language={codeLanguage}
+                    showLineNumbers={true}
+                  />
+                </section>
+              )}
 
               {/* Interactive DartPad Sandbox */}
-              <DartPadEmbed
-                initialCode={currentLesson.dartPadCode || currentLesson.codeSnippet}
-                type={currentLesson.dartPadType || 'flutter'}
-                title={`Interactive Sandbox: ${currentLesson.title}`}
-              />
+              {showDartPad && (
+                <DartPadEmbed
+                  initialCode={currentLesson.dartPadCode || currentLesson.codeSnippet || ''}
+                  type={currentLesson.dartPadType || 'flutter'}
+                  title={`Interactive Sandbox: ${currentLesson.title}`}
+                />
+              )}
 
-              {/* 5. Step-by-Step Breakdown */}
-              {currentLesson.walkthroughSteps &&
+              {/* Step-by-Step Breakdown */}
+              {hasCode && currentLesson.walkthroughSteps &&
                 currentLesson.walkthroughSteps.length > 0 && (
                   <section id="walkthrough" className="space-y-4">
                     <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-                      Step-by-Step Code Walkthrough
+                      What the Code Is Doing
                     </h3>
                     <div className="space-y-3">
                       {currentLesson.walkthroughSteps.map((step) => (
@@ -429,12 +443,12 @@ export const LessonView: React.FC = () => {
                   </section>
                 )}
 
-              {/* 6. Common Mistakes */}
+              {/* Common Mistakes */}
               {currentLesson.commonMistakes &&
                 currentLesson.commonMistakes.length > 0 && (
                   <section id="common-mistakes" className="space-y-4">
                     <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-                      Common Beginner Mistakes &amp; How to Fix Them
+                      Common Traps &amp; How to Fix Them
                     </h3>
                     <div className="space-y-3">
                       {currentLesson.commonMistakes.map((item, mIdx) => (
@@ -471,54 +485,57 @@ export const LessonView: React.FC = () => {
                 </div>
               )}
 
-              {/* 7. Practice Task */}
+              {/* Hands-on task on the real platform */}
+              {lens && <PlatformTaskSection lens={lens} />}
+
+              {/* Optional coding drill, collapsed by default */}
               {currentLesson.practiceTask && (
-                <section
+                <details
                   id="practice-task"
-                  className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs dark:border-neutral-800 dark:bg-neutral-900 space-y-4"
+                  className="group rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-neutral-900"
                 >
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
-                      🎯 Hands-on Practice Task
-                    </h3>
-                    <span className="text-xs text-flutter-600 dark:text-flutter-400 font-semibold">
-                      Coding Drill
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                      Optional Coding Drill
                     </span>
-                  </div>
-
-                  <div className="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed font-medium">
-                    <RichTextRenderer content={currentLesson.practiceTask.task} />
-                  </div>
-
-                  <div className="rounded-xl bg-neutral-50 p-3.5 text-xs text-neutral-600 dark:bg-neutral-800/60 dark:text-neutral-400">
-                    <span className="font-bold text-neutral-900 dark:text-neutral-200">
-                      💡 Hint:{' '}
+                    <span className="text-xs text-neutral-500 dark:text-neutral-400 group-open:hidden">
+                      Show
                     </span>
-                    <RichTextRenderer content={currentLesson.practiceTask.hint} />
-                  </div>
+                  </summary>
 
-                  <div>
-                    <button
-                      onClick={() => setShowSolution(!showSolution)}
-                      className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
-                    >
-                      {showSolution ? 'Hide Solution' : 'Reveal Solution Code'}
-                    </button>
+                  <div className="mt-4 space-y-4">
+                    <div className="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed font-medium">
+                      <RichTextRenderer content={currentLesson.practiceTask.task} />
+                    </div>
 
-                    {showSolution && (
-                      <div className="mt-3">
-                        <CodeBlock
-                          code={currentLesson.practiceTask.solution}
-                          language="dart"
-                          title="Practice Task Solution"
-                        />
-                      </div>
-                    )}
+                    <div className="rounded-xl bg-neutral-50 p-3.5 text-xs text-neutral-600 dark:bg-neutral-800/60 dark:text-neutral-400">
+                      <span className="font-bold text-neutral-900 dark:text-neutral-200">Hint: </span>
+                      <RichTextRenderer content={currentLesson.practiceTask.hint} />
+                    </div>
+
+                    <div>
+                      <button
+                        onClick={() => setShowSolution(!showSolution)}
+                        className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
+                      >
+                        {showSolution ? 'Hide Solution' : 'Reveal Solution'}
+                      </button>
+
+                      {showSolution && (
+                        <div className="mt-3">
+                          <CodeBlock
+                            code={currentLesson.practiceTask.solution}
+                            language={codeLanguage}
+                            title="Drill Solution"
+                          />
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </section>
+                </details>
               )}
 
-              {/* 8. Concept Quiz */}
+              {/* Concept Quiz */}
               <section id="concept-quiz">
                 <QuizWidget
                   key={currentLesson.id}
@@ -526,6 +543,31 @@ export const LessonView: React.FC = () => {
                   questions={currentLesson.quiz || currentLesson.quizQuestions || []}
                 />
               </section>
+
+              {/* Exam and interview angle: optional, collapsed */}
+              {hasExamAngle && (
+                <details
+                  id="exam-angle"
+                  className="group rounded-2xl border border-red-200 bg-red-50/30 p-5 dark:border-red-900/50 dark:bg-red-950/10"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-red-800 dark:text-red-300 flex items-center gap-2">
+                      <Award className="h-4 w-4" />
+                      Exam &amp; Interview Angle (Optional)
+                    </span>
+                    <span className="text-xs text-red-700/70 dark:text-red-300/70 group-open:hidden">
+                      Show
+                    </span>
+                  </summary>
+                  <div className="mt-4 space-y-2">
+                    {currentLesson.examAlerts.map((alertText, idx) => (
+                      <Callout key={idx} type="exam" title="How this is asked">
+                        <RichTextRenderer content={alertText} />
+                      </Callout>
+                    ))}
+                  </div>
+                </details>
+              )}
 
               {/* End-of-Lesson Ko-fi Support Banner */}
               <KofiLessonBanner />
@@ -557,13 +599,13 @@ export const LessonView: React.FC = () => {
                       onClick={() => {
                         document.getElementById('concept-quiz')?.scrollIntoView({ behavior: 'smooth' });
                       }}
-                      title="Quiz required: Score at least 3 out of 5 (60%) correct to unlock the next lesson"
+                      title="Quiz required: score at least 60% to unlock the next lesson"
                       className="flex items-center gap-2 rounded-xl border border-amber-300 dark:border-amber-800/80 bg-amber-50/80 dark:bg-amber-950/40 px-4 py-2.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors min-w-0 max-w-[48%] group"
                     >
                       <div className="text-right min-w-0">
                         <div className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold flex items-center justify-end gap-1">
                           <Lock className="w-3 h-3 text-amber-500" />
-                          <span>Quiz Locked (Need 3/5 Correct)</span>
+                          <span>Quiz Locked (Need 60%)</span>
                         </div>
                         <div className="truncate text-neutral-500 dark:text-neutral-400 group-hover:text-neutral-800 dark:group-hover:text-neutral-200">
                           {nextLesson.title}
@@ -592,7 +634,7 @@ export const LessonView: React.FC = () => {
                     to="/exam-prep"
                     className="flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-red-700"
                   >
-                    <span>Proceed to Exam Prep Hub</span>
+                    <span>Optional: Exam Prep Hub</span>
                     <Award className="h-4 w-4" />
                   </Link>
                 )}

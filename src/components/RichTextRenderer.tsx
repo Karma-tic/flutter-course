@@ -8,6 +8,34 @@ interface RichTextRendererProps {
   className?: string;
 }
 
+const isListLine = (line: string) => /^([-*]\s+|\d+\.\s+)/.test(line.trim());
+
+/**
+ * Makes headings and lists their own paragraphs even when the author did not
+ * leave blank lines around them, so they render as headings and lists.
+ */
+const normalizeBlocks = (text: string): string => {
+  const out: string[] = [];
+  for (const line of text.split('\n')) {
+    const trimmed = line.trim();
+    const prev = out.length > 0 ? out[out.length - 1].trim() : '';
+    if (/^#{2,3}\s/.test(trimmed)) {
+      out.push('', line, '');
+      continue;
+    }
+    if (trimmed && prev) {
+      const listNow = isListLine(trimmed);
+      const listPrev = isListLine(prev);
+      const sameListKind = listNow && listPrev && /^\d/.test(trimmed) === /^\d/.test(prev);
+      if (listNow !== listPrev || (listNow && !sameListKind)) {
+        out.push('');
+      }
+    }
+    out.push(line);
+  }
+  return out.join('\n');
+};
+
 export const RichTextRenderer: React.FC<RichTextRendererProps> = ({
   content,
   className = '',
@@ -124,8 +152,8 @@ export const RichTextRenderer: React.FC<RichTextRendererProps> = ({
           );
         }
 
-        // Parse text section by paragraphs
-        const paragraphs = section.content.split(/\n\s*\n/);
+        // Parse text section by paragraphs (headings and lists are split into their own blocks first)
+        const paragraphs = normalizeBlocks(section.content).split(/\n\s*\n/);
 
         return (
           <React.Fragment key={`text-section-${sIdx}`}>

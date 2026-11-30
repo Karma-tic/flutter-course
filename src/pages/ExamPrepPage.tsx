@@ -109,16 +109,16 @@ export const ExamPrepPage: React.FC = () => {
       return { isUnlocked: true, requirement: 'Unlocked via Practice Override' };
     }
 
-    const m0m1Lessons = allLessons.filter((l) => l.moduleId === 'module-0' || l.moduleId === 'module-1');
+    const m0m1Lessons = allLessons.filter((l) => l.originalModuleId === 'module-0' || l.originalModuleId === 'module-1');
     const m0m1Done = m0m1Lessons.every((l) => progress.completedLessons.includes(l.id));
 
-    const m2Lessons = allLessons.filter((l) => l.moduleId === 'module-2');
+    const m2Lessons = allLessons.filter((l) => l.originalModuleId === 'module-2');
     const m2Done = m2Lessons.every((l) => progress.completedLessons.includes(l.id));
 
-    const m3Lessons = allLessons.filter((l) => l.moduleId === 'module-3');
+    const m3Lessons = allLessons.filter((l) => l.originalModuleId === 'module-3');
     const m3Done = m3Lessons.every((l) => progress.completedLessons.includes(l.id));
 
-    const m5Lessons = allLessons.filter((l) => l.moduleId === 'module-5');
+    const m5Lessons = allLessons.filter((l) => l.originalModuleId === 'module-5');
     const m5Done = m5Lessons.every((l) => progress.completedLessons.includes(l.id));
 
     const mock1Passed = (progress.mockTestScores['mock-1'] || 0) >= 60;

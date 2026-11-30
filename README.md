@@ -1,49 +1,55 @@
-# Flutter Course — Zero to Job-Ready & Company Exam Prep
+# Karmatix Flutter Course: Understand Flutter as a Platform
 
-A complete, world-class, static Flutter & Dart self-paced learning website hosted on GitHub Pages. Built from the ground up for absolute beginners with zero prior programming background who need to become job-ready and pass technical interviews or Android-flavoured company exams.
+A free, self-paced course about **Flutter as a platform**, hosted on GitHub Pages. It teaches what Flutter is, how it works under the hood, the tools and ecosystem around it, the Android and iOS platforms underneath it, and how real teams build, release and run apps. No programming background is assumed. Placement-exam and coding-round preparation is available as an optional track.
 
 🔗 **Live Website:** [https://karma-tic.github.io/flutter-course/](https://karma-tic.github.io/flutter-course/)  
 📦 **Repository:** [https://github.com/Karma-tic/flutter-course](https://github.com/Karma-tic/flutter-course)
 
 ---
 
-## 🌟 Key Features
+## 🌟 How Each Lesson Is Built
 
-- **Beginner First Philosophy:** Simple plain-English explanations, tangible real-world analogies, short readable paragraphs, and copy-paste ready code.
-- **Android-Flavoured Exam Focus:** Side-by-side native Android (Kotlin + XML) vs Flutter comparisons for every single topic:
-  - Activity Lifecycle vs StatefulWidget lifecycle
-  - `EditText` vs `TextField` / `TextFormField`
-  - `Spinner` + `ArrayAdapter` vs `DropdownButtonFormField`
-  - `RecyclerView` + `ViewHolder` vs `ListView.builder`
-  - `BroadcastReceiver` + `Intent` vs `EventChannel` / `connectivity_plus`
-  - `Service` (Started vs Bound, Foreground) vs `flutter_background_service`
-- **The Student Details Exam Project:** Complete, working, production-ready solution in both Flutter and native Kotlin + XML with line-by-line breakdown and official grading rubric.
-- **20+ Commercial Discount & Bill Calculation Problems:** Tiered discounts, coupon codes, GST/tax calculations, and an interactive live calculator widget.
-- **Timed Mock Exams:** 5 full 20-question mock exams (100 questions total) with an interactive 25-minute countdown timer and instant explanations.
-- **Zero Backend / 100% Privacy:** All progress, quiz scores, custom exam checklists, and notes are saved in your browser's `localStorage` with full JSON Export & Import support.
-- **Client-Side Search:** Instant `Cmd+K` / `Ctrl+K` global search across 57 lessons, glossary terms, and exam questions.
-- **Interactive Sandbox:** Embedded live DartPad iframe so learners can run Flutter and Dart code right in their browser.
-- **30/60/90-Day Study Planner:** Interactive timeline generator tailored to the student's daily available hours.
-- **Honest Certifications Guide:** Transparent facts debunking fake "Google Flutter Developer" certifications, with reputable skill badges and a job-winning portfolio checklist.
-- **Extensible Markdown Content:** Drop Markdown (`.md`) lessons into `/content` with frontmatter for easy customization.
+Every core lesson follows the same structure:
 
----
+1. **Goal**, **simple explanation** and a **real-world analogy**
+2. **How it works under the hood**: what the framework, engine, Dart runtime or OS is actually doing
+3. **Where you meet this at work**: how teams use it and the problems it causes in real projects
+4. **When to use it, when not to**: trade-offs, not just instructions
+5. **What it looks like in code**: shown as an illustration, with a DartPad sandbox where useful
+6. **Common traps and fixes**
+7. **Try it on the platform**: a hands-on task on the real tools (flutter doctor, DevTools, Gradle, adb, the Play Console, pub.dev) with a "what you should see" check
+8. **Optional coding drill**, collapsed by default
+9. **Quiz**, including a scenario question about a real-world situation
+10. **Exam and interview angle**, collapsed and optional
 
-## 📚 Curriculum Structure
+## 📚 Course Structure
 
-| Module | Title | Lessons | Key Highlights |
-|---|---|:---:|---|
-| **Module 0** | Start Here & Tooling | 5 | SDK install, `flutter doctor` troubleshooting, DevTools, Hot Reload vs Restart, Git basics |
-| **Module 1** | Dart Fundamentals | 6 | Sound null safety, arrow functions, OOP, mixins, streams, async/await |
-| **Module 2** | Flutter UI Basics | 6 | Stateless vs Stateful, Row/Column/Stack, Material 3, Dark mode, MediaQuery |
-| **Module 3** | Inputs, Forms & Validation | 6 | **EXAM CRITICAL:** `TextFormField`, `DropdownButtonFormField`, 6 validation recipes |
-| **Module 4** | Lists, Grids & Navigation | 5 | **EXAM CRITICAL:** `ListView.builder` (recycling), Slivers, `Navigator 1.0` vs `go_router` |
-| **Module 5** | State Management | 5 | Ephemeral vs App State, `ValueNotifier`, `Provider`, `Riverpod`, `BLoC`/`Cubit` |
-| **Module 6** | Data & Networking | 4 | `SharedPreferences`, `sqflite` (SQLite), `Dio` REST APIs, Firebase Suite, MVVM |
-| **Module 7** | Android Core in Flutter | 8 | **EXAM CRITICAL:** Activity lifecycle, 4 Components, `MethodChannel`, Kotlin + XML primer |
-| **Module 8** | Animations, Media & Polish | 4 | Hero animations, CustomPainter, device camera, geolocation, internationalization |
-| **Module 9** | Testing, Performance & Release | 4 | Unit/Widget/Integration tests, 60 FPS profiling, Play Store publishing, CI/CD |
-| **Module 10** | Real-World Projects | 8 | Full source code for 8 apps including the Student Details App and Discount Calculator |
+Lesson data lives in `src/data/curriculum/`. The display order is defined in `structure.ts`; lessons keep their original ids so saved progress keeps working.
+
+| Part | Title | Focus |
+|---|---|---|
+| **1** | Meet the Platform | What Flutter is, Flutter vs React Native vs native vs KMP, roles and the job market |
+| **2** | How Flutter Works Under the Hood | Framework, engine and embedder, Impeller, JIT vs AOT, isolates, the three trees, profiling |
+| **3** | The Toolchain and Daily Workflow | flutter doctor, project anatomy, hot reload, DevTools, Git, pub.dev, channels and upgrades |
+| **4** | Just Enough Dart to Read Flutter Code | Null safety, control flow, collections, classes, async |
+| **5** | The UI System | Layout constraints, theming, responsive design, animation, accessibility, i18n, flavors |
+| **6** | Input, Forms and Lists | The OS keyboard and autofill, validation, feedback, lazy lists, slivers, pagination |
+| **7** | Navigation, State and App Architecture | Navigator and go_router, deep links, Provider, Riverpod, BLoC, clean architecture |
+| **8** | Data, Backends and the Cloud | Local and secure storage, REST, Firebase, choosing a backend and pricing |
+| **9** | Flutter on Android, iOS and Beyond | Lifecycle, intents, Gradle and permissions, platform channels, background limits, iOS, web, desktop |
+| **10** | Quality, Release and Life After Launch | Testing, signing, store publishing, CI/CD, crash reporting, analytics, staged rollouts |
+| **11** | Real-World Projects | Offline storage, third-party APIs, Firebase and payments, native receivers and services |
+| **Optional** | Exam and Interview Track | Validation recipes, Kotlin + XML primer, Student Details exam app, discount logic |
+
+The optional track also includes the **Exam Prep Hub** (5 timed mock tests, 100 questions), the **Practice Lab** (Dart drills) and the **CRUD Lab**. The certificate only requires the main course.
+
+## 🧰 Other Features
+
+- **Ecosystem pages:** curated packages, developer tools and official resources
+- **Zero backend, 100% privacy:** progress, quiz scores, notes and checklists are stored in the browser's `localStorage`, with JSON export and import
+- **Client-side search:** `Cmd+K` / `Ctrl+K` across lessons, glossary terms and exam questions
+- **30/60/90-day study planner** based on your daily hours
+- **Honest certifications guide** explaining which Flutter certificates carry weight
 
 ---
 

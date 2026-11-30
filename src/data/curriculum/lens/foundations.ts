@@ -1,0 +1,161 @@
+import { PlatformLens } from '../../../types';
+
+/** Lens for Parts 1 to 4: the platform, its internals, toolchain and Dart. */
+export const foundationsLens: Record<string, PlatformLens> = {
+  'm0-l1': {
+    underTheHood: `Flutter is three things shipped together: a **UI framework** written in Dart, a **rendering engine** written in C++ that draws every pixel itself, and an **SDK** with command-line tools (\`flutter\`, \`dart\`) that build apps for Android, iOS, web, Windows, macOS and Linux. Dart was chosen because it can run in a fast-to-change JIT mode during development (hot reload) and compile ahead-of-time to native machine code for release.`,
+    atWork: `When a company says "we use Flutter", it usually means one codebase and one team for Android and iOS, a shared design system of widgets, and a release pipeline that produces an AAB for Google Play and an IPA for the App Store. You will hear "cross-platform", "single codebase" and "time to market" in planning meetings.`,
+    useWhen: ['A business app, e-commerce app, fintech dashboard or internal tool that needs Android and iOS', 'A product with a strong custom brand design', 'A small team that must move fast'],
+    avoidWhen: ['A 3D game (use a game engine such as Unity or Godot)', 'An app that is mainly a thin wrapper over one OS feature, such as a keyboard or watch face'],
+    platformTask: {
+      title: 'Meet the Flutter SDK',
+      steps: ['Open a terminal and run `flutter --version`. Note the Flutter, Dart and engine versions.', 'Run `flutter doctor -v` and read each section: Flutter, Android toolchain, Xcode (on Mac), Chrome, connected devices.', 'Find where the SDK is installed (the path is shown at the top of `flutter doctor -v`) and open the `packages/flutter/lib/src` folder.'],
+      expected: 'You can name the Flutter, Dart and engine versions on your machine, list which targets your machine can build for, and see that the framework is just Dart source code you can read.',
+    },
+    scenario: { id: 'm0-l1-scenario', question: 'A client wants a shopping app on Android and iOS, with one brand design, built by a team of three. Why is Flutter a strong fit?', options: ['It only works on Android', 'One codebase draws the same custom UI on both platforms, so a small team can ship both', 'It needs no testing', 'It does not need app stores'], correctIndex: 1, explanation: 'A single codebase with its own renderer is exactly what makes Flutter attractive for small cross-platform teams.' },
+  },
+  'm2-l1': {
+    underTheHood: `Flutter keeps **three trees**. Widgets are cheap, immutable descriptions you create in \`build()\`. **Elements** are the long-lived objects that sit in the tree and remember which widget is where. **RenderObjects** do the real layout and painting. When you call \`setState\`, Flutter rebuilds widgets, compares them with the existing elements, and only updates the render objects that actually changed. That is why rebuilding widgets often is normal and cheap.`,
+    atWork: `Code reviewers look for state kept in the right place: \`StatelessWidget\` for pure display, \`StatefulWidget\` for local UI state such as a text controller or animation, and a state-management solution for data shared across screens. Questions like "why did my widget lose its state?" usually come down to the element tree and keys.`,
+    useWhen: ['StatelessWidget: anything that only depends on its constructor inputs', 'StatefulWidget: local, short-lived UI state such as a toggle, a form field, or an animation controller'],
+    avoidWhen: ['Putting app-wide data (logged-in user, cart) in one screen\'s State object', 'Doing heavy work such as network calls inside build()'],
+    platformTask: {
+      title: 'See the widget tree in DevTools',
+      steps: ['Run the default counter app with `flutter run`.', 'Open DevTools and go to the Widget Inspector.', 'Turn on "Track widget rebuilds" (in the Flutter Performance panel in VS Code or Android Studio) and tap the + button a few times.', 'Find the `Text` widget that shows the count and note which widgets rebuild on each tap.'],
+      expected: 'You see the widget tree that your code describes, and that a tap rebuilds the counter screen\'s widgets but not the whole app. This is the build-diff-update cycle in action.',
+    },
+    scenario: { id: 'm2-l1-scenario', question: 'A teammate worries that calling setState rebuilds dozens of widgets. What is the accurate answer?', options: ['It recreates every pixel on screen from scratch', 'Widgets are cheap descriptions; Flutter diffs them against the element tree and only updates render objects that changed', 'It restarts the app', 'setState should never be used'], correctIndex: 1, explanation: 'Widget rebuilds are cheap; the expensive layout and paint work only happens where something changed.' },
+  },
+  'm9-l2': {
+    underTheHood: `Each frame has a time budget of about 16 ms at 60 Hz or 8 ms at 120 Hz, shared between the UI thread (build, layout, paint recording) and the raster thread (GPU work). \`const\` widgets are created once at compile time and skipped during rebuilds, keys tell Flutter which element belongs to which widget when lists change, and \`RepaintBoundary\` isolates parts of the screen that repaint often.`,
+    atWork: `Performance work at companies starts with measurement, not guessing: a profile build on a mid-range Android phone, DevTools' Performance and CPU profiler, and a clear target such as "no janky frames while scrolling the product list". The \`flutter analyze\` lints that suggest \`const\` are usually enforced in CI.`,
+    useWhen: ['A list or animation stutters on real devices', 'Before a release, to check the main flows on a low-end phone'],
+    avoidWhen: ['Micro-optimising code that DevTools shows is not on the slow path', 'Judging performance in debug mode or only on a fast flagship phone'],
+    platformTask: {
+      title: 'Profile a scroll',
+      steps: ['Connect a real Android phone (preferably mid-range) and run `flutter run --profile`.', 'Open DevTools → Performance and scroll quickly through a long list in your app.', 'Look for red (janky) frames and click one to see whether the UI or raster thread was slow.', 'Turn on "Highlight repaints" or "Track widget rebuilds" and scroll again.'],
+      expected: 'A frame chart where you can tell which thread caused any jank, and which widgets rebuild or repaint more than they should.',
+    },
+    scenario: { id: 'm9-l2-scenario', question: 'Scrolling stutters only on budget phones. What is the right first step?', options: ['Rewrite the screen in Kotlin', 'Run a profile build on a budget phone and inspect janky frames in DevTools', 'Add more const keywords everywhere', 'Switch to debug mode for more detail'], correctIndex: 1, explanation: 'Measure on the affected hardware in profile mode before changing anything.' },
+  },
+  'm0-l2': {
+    underTheHood: `The Flutter SDK is a Git checkout containing the framework source, the \`flutter\` tool and a bundled Dart SDK. It does **not** include the platform toolchains: Android builds also need the Android SDK, build tools and a JDK (usually installed through Android Studio), and iOS builds need Xcode. \`flutter doctor\` checks each of these pieces and tells you which are missing.`,
+    atWork: `On your first day at a company, setup usually means: install the exact Flutter version the team uses, Android Studio and a JDK, Xcode on a Mac, clone the repo, run \`flutter doctor\` until it is clean, then run the app on an emulator or device. Many teams keep these steps in the README.`,
+    useWhen: ['VS Code: lightweight editing with the Flutter and Dart extensions', 'Android Studio: when you also need its Android SDK manager, emulator and native Android debugging'],
+    avoidWhen: ['Installing the Flutter SDK in a path with spaces or one that needs admin rights', 'Ignoring a red section in flutter doctor and hoping the build works anyway'],
+    platformTask: {
+      title: 'Get flutter doctor fully green',
+      steps: ['Run `flutter doctor` and list every item marked with a cross or warning.', 'Fix the Android licences with `flutter doctor --android-licenses`.', 'Create an emulator in Android Studio\'s Device Manager and start it.', 'Run `flutter devices` and confirm the emulator is listed.'],
+      expected: 'flutter doctor shows a tick for Flutter and the Android toolchain (and Xcode on a Mac), and flutter devices lists at least one device you can run apps on.',
+    },
+    scenario: { id: 'm0-l2-scenario', question: 'flutter doctor reports "Android license status unknown". What does it mean and what do you run?', options: ['Flutter is not installed; reinstall Windows', 'The Android SDK licences have not been accepted; run flutter doctor --android-licenses', 'Your Dart code has errors; run flutter analyze', 'Your phone is broken'], correctIndex: 1, explanation: 'The Android SDK requires accepting its licences before builds work.' },
+  },
+  'm0-l3': {
+    underTheHood: `A Flutter project is several projects in one folder. \`lib/\` is your Dart code, \`pubspec.yaml\` declares packages and assets, \`android/\` is a real Gradle project, \`ios/\` is a real Xcode project, and \`web/\`, \`windows/\`, \`macos/\` and \`linux/\` host the other targets. \`flutter build\` runs the right native build system for each target and embeds your compiled Dart code into it.`,
+    atWork: `Teams agree on a folder structure inside \`lib/\` (by feature, for example \`lib/features/cart/\`), keep secrets out of the repo, and commit the native folders because they contain real configuration: app IDs, permissions, signing setup and icons. Generated folders such as \`build/\` and \`.dart_tool/\` are in \`.gitignore\`.`,
+    useWhen: ['Finding where a setting lives: app name and permissions in AndroidManifest.xml and Info.plist, versions in pubspec.yaml', 'Organising lib/ by feature once an app has more than a few screens'],
+    avoidWhen: ['Deleting the android/ or ios/ folders because "Flutter generates them"; they contain your app\'s configuration', 'Committing build/ or API keys to Git'],
+    platformTask: {
+      title: 'Map a project\'s folders',
+      steps: ['Run `flutter create anatomy_demo` and open it.', 'Find the app\'s Android package name in `android/app/build.gradle` (or `.kts`) and the iOS bundle ID in Xcode or `ios/Runner.xcodeproj`.', 'Open `.gitignore` and note which folders are excluded.', 'Run `flutter build apk --debug` and find the output file under `build/`.'],
+      expected: 'A sketch of the project with each top-level folder labelled by purpose, the app IDs for Android and iOS, and the location of the built APK.',
+    },
+    scenario: { id: 'm0-l3-scenario', question: 'You need to change the app name shown under the icon on Android. Where do you look?', options: ['lib/main.dart only', 'android/app/src/main/AndroidManifest.xml (the android:label attribute)', 'pubspec.lock', 'build/'], correctIndex: 1, explanation: 'Launcher labels are native configuration, set in the manifest on Android and Info.plist on iOS.' },
+  },
+  'm0-l4': {
+    underTheHood: `**Hot reload** sends only the changed Dart code to the running Dart VM, swaps the updated classes in, and rebuilds the widget tree while keeping the app's state. **Hot restart** throws the state away and runs \`main()\` again, still without rebuilding the native app. Changes to native code, \`pubspec.yaml\` plugins or assets declared in the manifest need a full stop and rebuild. **DevTools** is a web app that connects to the running VM to inspect widgets, memory, CPU, network and logs.`,
+    atWork: `Developers lean on hot reload constantly while building UI, use hot restart when initialisation code changes, and reach for DevTools' Inspector, Network and Logging tabs while debugging a bug report. Breakpoints in VS Code or Android Studio work in debug mode only.`,
+    useWhen: ['Hot reload: tweaking layout, colours, text and widget code', 'Hot restart: changes in main(), global variables or initState of the root', 'Full rebuild: new plugins, native code or manifest changes'],
+    avoidWhen: ['Expecting hot reload to apply a new plugin or a change in AndroidManifest.xml', 'Debugging performance in debug mode'],
+    platformTask: {
+      title: 'Find the limits of hot reload',
+      steps: ['Run the counter app, tap + five times, change the AppBar title and hot reload: the count stays.', 'Now hot restart: the count resets to 0.', 'Add a package to pubspec.yaml that has native code (for example `url_launcher`) and try hot reload, then do a full rebuild.', 'Open DevTools and look at the Logging and Network tabs while the app runs.'],
+      expected: 'You can state from experience which changes hot reload applies, which need hot restart, and which need a full rebuild.',
+    },
+    scenario: { id: 'm0-l4-scenario', question: 'You added a camera plugin and hot reloaded, but the app says the plugin is missing. Why?', options: ['The plugin is broken', 'New plugins include native code, which needs a full rebuild, not hot reload', 'Hot reload only works on iOS', 'You must restart your computer'], correctIndex: 1, explanation: 'Hot reload only updates Dart code inside the running VM.' },
+  },
+  'm0-l5': {
+    underTheHood: `Git stores your project as a series of snapshots (commits) on your machine; GitHub or GitLab hosts a shared copy (the remote). Branches are cheap pointers to commits, which is why teams create one per feature. A pull request is a request to merge a branch, where teammates review the change and CI runs checks before it reaches \`main\`.`,
+    atWork: `A normal flow: create a branch from \`main\`, commit small focused changes with clear messages, push, open a pull request, fix review comments and CI failures, then merge. Many teams also tag releases (\`v1.4.0\`) so they can rebuild any version that went to the stores.`,
+    useWhen: ['Every project, even solo ones, so you can undo mistakes and show your work', 'Feature branches and pull requests whenever more than one person works on the code'],
+    avoidWhen: ['Committing keystores, google-services files with secrets, or .env files', 'One giant commit called "final changes" at the end of a week'],
+    platformTask: {
+      title: 'Run a mini team workflow',
+      steps: ['Push a Flutter project to a new GitHub repository.', 'Create a branch `feature/new-title`, change the app title, commit and push.', 'Open a pull request on GitHub and read the "Files changed" tab as if you were the reviewer.', 'Merge it and pull the updated main branch locally.'],
+      expected: 'A repository with a merged pull request in its history, and the confidence to follow the same flow on a real team.',
+    },
+    scenario: { id: 'm0-l5-scenario', question: 'You accidentally committed your Android upload keystore to a public repository. What is the correct response?', options: ['Delete the file in a new commit and move on', 'Treat it as leaked: remove it, rotate the key (contact Google Play support for an upload key reset), and add it to .gitignore', 'Make the repository private and ignore it', 'Rename the file'], correctIndex: 1, explanation: 'Anything pushed publicly may already be copied; deleting it later does not remove it from history.' },
+  },
+  'm1-l6': {
+    underTheHood: `Packages come from [pub.dev](https://pub.dev), Dart's package registry. Some are **pure Dart** (for example \`intl\`, \`equatable\`) and work everywhere. Others are **plugins** with native code for each platform (for example \`camera\`, \`geolocator\`), which is why they need a full rebuild and may not support every target. \`flutter pub get\` resolves versions, downloads them into a shared cache and wires plugin code into the Android and iOS builds.`,
+    atWork: `Before adding a package, teams check its pub.dev score and "likes", the publisher (a verified publisher such as flutter.dev or firebase.google.com is a good sign), supported platforms, recent releases, open issues and licence. Every package is code you now depend on, so fewer, well-maintained packages are preferred.`,
+    useWhen: ['A solved, common problem such as HTTP, local storage, image caching or date formatting', 'Official or verified-publisher plugins for device features like the camera or location'],
+    avoidWhen: ['A package with no release in a long time and many unanswered issues', 'Adding a package for something a few lines of your own code can do'],
+    platformTask: {
+      title: 'Evaluate a package like a tech lead',
+      steps: ['Search pub.dev for "image picker" and open the top two results.', 'For each, note the publisher, likes, pub points, platform badges, latest version date and licence.', 'Open the Changelog and Issues links and skim recent activity.', 'Write one sentence choosing one and explaining why.'],
+      expected: 'A short comparison table and a justified choice. This is exactly the reasoning reviewers expect when you add a dependency.',
+    },
+    scenario: { id: 'm1-l6-scenario', question: 'Two packages solve your problem. One is from a verified publisher, updated last month, and supports all platforms. The other has more features but no release in three years. Which is the safer choice for a production app?', options: ['The older one, because it has more features', 'The maintained, verified one, because abandoned packages break with Flutter upgrades and get no security fixes', 'Both together', 'Neither, always write everything yourself'], correctIndex: 1, explanation: 'Maintenance and platform support matter more than feature count for production apps.' },
+  },
+  'm1-l1': {
+    underTheHood: `Dart is **statically typed** with **sound null safety**: the compiler knows every variable's type and whether it can be null, and refuses to compile code that might use a null value unsafely. Because the guarantees are sound, the AOT compiler can also generate faster machine code with fewer runtime checks. \`var\` and \`final\` still have a fixed type; it is just inferred.`,
+    atWork: `Most null-related crashes in Flutter apps come from data you do not control: API responses, local storage, and platform plugins. Teams handle them at the boundary (parsing JSON into typed models with sensible defaults) so the rest of the app can rely on non-null types. Overusing the \`!\` operator is a common code review comment.`,
+    useWhen: ['final for values set once, which is most of them', 'Nullable types (String?) only where "no value" is a real, meaningful state'],
+    avoidWhen: ['Using `!` to silence the compiler instead of handling the null case', 'Using dynamic to avoid thinking about types'],
+    platformTask: {
+      title: 'Let the analyzer teach you',
+      steps: ['In any Dart file, declare `String name;` without a value inside a function and try to print it.', 'Run `dart analyze` (or look at the Problems panel in your IDE) and read the error.', 'Fix it three ways: give it a value, make it `String?` and handle null, or mark it `late`, and note what each one promises.'],
+      expected: 'You see that Dart catches the problem before the app runs, and you understand the trade-off each fix makes.',
+    },
+    scenario: { id: 'm1-l1-scenario', question: 'An API sometimes omits the "phone" field, and the app crashes with "Null check operator used on a null value". Where is the best place to fix it?', options: ['Wrap the whole app in try/catch', 'In the model\'s fromJson: make phone nullable or give it a default, and handle that in the UI', 'Remove null safety from the project', 'Ask users to always fill in their phone'], correctIndex: 1, explanation: 'Handle missing data where it enters the app so the rest of the code can trust its types.' },
+  },
+  'm1-l2': {
+    underTheHood: `Modern Dart has **switch expressions** and **patterns**, which the compiler checks for exhaustiveness: if you switch over an enum or a sealed class and forget a case, the code does not compile. Functions are objects in Dart, which is why Flutter can pass callbacks such as \`onPressed: () => ...\` around as values.`,
+    atWork: `You read this kind of code constantly in Flutter projects: callbacks on buttons, \`switch\` over a loading/success/error state to decide what to show, and small helper functions in services. Exhaustive switches over sealed state classes are popular in BLoC and Riverpod codebases because the compiler catches unhandled states.`,
+    useWhen: ['Switch expressions over enums or sealed classes for UI states', 'Small, named functions instead of long inline callbacks'],
+    avoidWhen: ['Deeply nested if/else chains inside build() methods', 'Long anonymous functions that hide business logic inside widgets'],
+    platformTask: {
+      title: 'Read control flow in a real package',
+      steps: ['Open any widget from the Flutter SDK in your IDE, for example `ElevatedButton` (Ctrl/Cmd+click it).', 'Find at least one `switch` or `if` that decides how the widget looks.', 'Find one place where a function is passed as a parameter (look for `VoidCallback` or `ValueChanged`).'],
+      expected: 'You can recognise these patterns in production code written by the Flutter team, not just in exercises.',
+    },
+    scenario: { id: 'm1-l2-scenario', question: 'A screen has loading, success and error states modelled as a sealed class. Why do teams like using a switch expression on it?', options: ['It runs faster than if/else', 'The compiler reports any state that is not handled', 'It removes the need for tests', 'It hides errors'], correctIndex: 1, explanation: 'Exhaustiveness checking turns a forgotten state into a compile error.' },
+  },
+  'm1-l3': {
+    underTheHood: `\`List\`, \`Set\` and \`Map\` are generic, typed collections. Methods like \`map\`, \`where\` and \`expand\` return **lazy iterables**: no work happens until you iterate or call \`toList()\`. Collection \`if\` and \`for\` let you build lists inline, which is why Flutter code can write \`children: [if (loggedIn) LogoutButton(), for (final p in products) ProductTile(p)]\`.`,
+    atWork: `Almost all app data arrives as JSON lists and maps from an API, gets turned into typed lists of model objects, and is then filtered, sorted and grouped for display. Knowing that \`where\` is lazy explains bugs where a filter seems to run "too late" or more than once.`,
+    useWhen: ['Typed lists of model classes instead of raw maps once data is parsed', 'Collection if/for to build widget lists declaratively'],
+    avoidWhen: ['Passing Map<String, dynamic> around the whole app instead of parsing into models', 'Chaining heavy map/where calls inside build() on every frame for large lists'],
+    platformTask: {
+      title: 'Turn a real API response into typed data',
+      steps: ['Open https://jsonplaceholder.typicode.com/users in your browser and look at the JSON shape.', 'Identify which parts are lists, which are maps, and which fields are nested objects.', 'In DartPad, paste a short excerpt as a string, decode it with `jsonDecode`, and print the type of the result and of one element.'],
+      expected: 'You can look at any JSON payload and say which Dart collection types it will become, which is the first step in every API integration.',
+    },
+    scenario: { id: 'm1-l3-scenario', question: 'A product list from an API has 5,000 items, and the screen filters and sorts it inside build(). Typing in the search box feels slow. What is a better approach?', options: ['Use a Set instead of a List', 'Compute the filtered and sorted list when the data or query changes, not on every build', 'Add more widgets', 'Use dynamic types'], correctIndex: 1, explanation: 'build() can run often; expensive collection work belongs in state that updates only when inputs change.' },
+  },
+  'm1-l4': {
+    underTheHood: `Every widget you use is a Dart class, and Flutter's design relies heavily on **composition** (widgets containing widgets) rather than deep inheritance. Mixins add behaviour to classes, which is how \`SingleTickerProviderStateMixin\` gives a State object the ability to drive animations. Immutable model classes with \`copyWith\`, \`==\` and \`hashCode\` are what make state comparisons reliable.`,
+    atWork: `Codebases are full of model classes (User, Product, Order), service classes (ApiClient, AuthRepository) and widgets. Reviewers look for immutable models, small classes with one job, and dependencies passed in through constructors so they can be swapped in tests. Code generation tools such as \`freezed\` and \`json_serializable\` are common for models.`,
+    useWhen: ['Immutable model classes with final fields for app data', 'Composition: building bigger widgets out of smaller ones'],
+    avoidWhen: ['Extending Flutter widgets such as Container to customise them; wrap them instead', 'Giant "manager" classes that do networking, storage and UI logic together'],
+    platformTask: {
+      title: 'Read a real widget\'s class design',
+      steps: ['Ctrl/Cmd+click `Scaffold` in your IDE to open its source.', 'Note what it extends, which fields are final, and how many smaller widgets it uses inside its build method.', 'Search the file for `with` to find any mixins used by its State class.'],
+      expected: 'You see that a core Flutter widget is an immutable class with final fields that composes smaller widgets, the same design you are asked to follow.',
+    },
+    scenario: { id: 'm1-l4-scenario', question: 'You need a button that looks like ElevatedButton but with your brand\'s rounded shape everywhere in the app. What is the idiomatic approach?', options: ['Subclass ElevatedButton and override its build method', 'Set the shape in the app theme, or make a small BrandButton widget that wraps ElevatedButton', 'Copy the ElevatedButton source into your project', 'Use a native Android button'], correctIndex: 1, explanation: 'Flutter favours theming and composition over inheritance.' },
+  },
+  'm1-l5': {
+    underTheHood: `A \`Future\` is a value that will arrive later; a \`Stream\` is a sequence of values over time. \`async/await\` is syntax over futures that keeps code readable, but it still runs on the single event loop of the current isolate. Streams power many Flutter APIs: Firestore snapshots, connectivity changes, sensor readings and BLoC states.`,
+    atWork: `Every API call, database query and file read in an app is async. Typical review topics: handling errors and timeouts, showing loading states, cancelling or ignoring results when a screen has closed, and closing stream subscriptions in \`dispose()\` to avoid memory leaks.`,
+    useWhen: ['Future for one-off results such as an HTTP request', 'Stream for values that keep changing, such as live data, connectivity or location updates'],
+    avoidWhen: ['Forgetting to await a Future so errors disappear silently', 'Listening to a stream without cancelling the subscription when the widget is disposed'],
+    platformTask: {
+      title: 'Watch async in the network log',
+      steps: ['Build a screen that fetches https://jsonplaceholder.typicode.com/posts with the http package and shows a loading spinner.', 'Open DevTools → Network and reload the screen.', 'Throttle or turn off your network and see what your app shows on error.'],
+      expected: 'You see the request timing in DevTools, the loading state while the Future is pending, and whether your app handles failures gracefully.',
+    },
+    scenario: { id: 'm1-l5-scenario', question: 'A user leaves a screen before its API call finishes, and the console shows "setState() called after dispose()". What is the cause?', options: ['The API is too fast', 'The async result arrived after the widget was removed; check `mounted` before setState or manage the request in a state object outside the widget', 'Dart does not support async', 'The user tapped too quickly'], correctIndex: 1, explanation: 'Async work can outlive the widget that started it.' },
+  },
+};

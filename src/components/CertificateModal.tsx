@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { jsPDF } from 'jspdf';
 import confetti from 'canvas-confetti';
 import { useProgress } from '../context/ProgressContext';
-import { allLessons } from '../data/curriculum';
+import { coreLessons as allLessons } from '../data/curriculum';
 
 export interface CertificateModalProps {
   isOpen: boolean;
@@ -44,7 +44,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
     }
   }, [isOpen, isEligible]);
 
-  const certId = `KX-FLUTTER-61-${Math.abs(
+  const certId = `KX-FLUTTER-${allLessons.length}-${Math.abs(
     name.split('').reduce((acc, char) => (acc << 5) - acc + char.charCodeAt(0), 0)
   ).toString(16).toUpperCase().padStart(8, '0')}`;
 
@@ -66,7 +66,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
 
   const handleDownloadPdf = () => {
     if (!isEligible) {
-      alert('You must complete 100% of the course (all 61 lessons) to download your certificate.');
+      alert(`You must complete every lesson in the main course (${allLessons.length} lessons) to download your certificate.`);
       return;
     }
 
@@ -119,13 +119,13 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
     doc.setFontSize(12);
     doc.setTextColor(71, 85, 105);
     doc.text(
-      'for successfully mastering production-grade Flutter & Dart cross-platform mobile engineering,',
+      'for completing the Karmatix Flutter platform course: architecture, tooling, UI system,',
       pageWidth / 2,
       270,
       { align: 'center' }
     );
     doc.text(
-      'completing all 11 core modules (0 to 10), state management, animations, testing, and capstone apps.',
+      'state and data, the Android and iOS platforms, release and operations, and real-world projects.',
       pageWidth / 2,
       290,
       { align: 'center' }
@@ -192,8 +192,8 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {isEligible
-                ? 'Congratulations! You have completed all 61 lessons and earned this official credential.'
-                : `Complete all 61 curriculum lessons and pass their concept quizzes to unlock your certificate.`}
+                ? `Congratulations! You have completed all ${allLessons.length} lessons of the main course and earned this certificate.`
+                : `Complete all ${allLessons.length} main-course lessons and pass their quizzes to unlock your certificate. The optional exam track is not required.`}
             </p>
           </div>
         </div>
@@ -254,7 +254,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
           </div>
         ) : (
           <div className="mb-6 bg-slate-100/70 dark:bg-slate-800/30 p-3.5 rounded-xl text-xs text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
-            <span>Name customization will be unlocked once all 61 lessons are completed.</span>
+            <span>Name customization will be unlocked once all {allLessons.length} main-course lessons are completed.</span>
             <span className="font-mono text-[11px] font-semibold text-amber-600 dark:text-amber-400">
               Locked 🔒
             </span>
@@ -322,7 +322,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
               </div>
 
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto leading-relaxed">
-                has successfully completed all modules of the <strong>Karmatix Flutter Academy</strong> curriculum, demonstrating proficiency in <strong>Dart 3, Flutter, Riverpod, BLoC, Responsive Layouts, Impeller, SQLite, Clean Architecture, and Software Engineering Best Practices</strong>.
+                has successfully completed every part of the <strong>Karmatix Flutter</strong> platform course, covering <strong>Flutter's architecture and rendering, the Dart toolchain and ecosystem, state and app architecture, data and backends, the Android and iOS platforms, and release and production operations</strong>.
               </p>
 
               <div className="pt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 mt-6">
@@ -344,7 +344,7 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
         <div className="mt-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-300">
           <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
           <p>
-            <strong>Official Notice:</strong> This is a client-side certificate of educational curriculum completion upon finishing all 61 lessons. It is issued for personal achievement and portfolio presentation.
+            <strong>Official Notice:</strong> This is a client-side certificate of educational curriculum completion upon finishing every lesson of the main course. It is issued for personal achievement and portfolio presentation.
           </p>
         </div>
 
