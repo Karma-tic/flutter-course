@@ -19,6 +19,13 @@ import { CertificationsPage } from './pages/CertificationsPage';
 import { CheatSheetsPage } from './pages/CheatSheetsPage';
 import { GlossaryPage } from './pages/GlossaryPage';
 import { AboutPage } from './pages/AboutPage';
+import { ROADMAP_URL } from './config/site';
+
+/** Old roadmap links: the roadmap now lives only on Karmatix Learn. */
+const ExternalRedirect: React.FC<{ to: string }> = ({ to }) => {
+  React.useEffect(() => { window.location.replace(to); }, [to]);
+  return null;
+};
 
 export const App: React.FC = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -48,7 +55,7 @@ export const App: React.FC = () => {
                     />
                   }
                 />
-                <Route path="/roadmap" element={<Navigate to="/" replace />} />
+                <Route path="/roadmap" element={<ExternalRedirect to={ROADMAP_URL} />} />
                 <Route path="/course" element={<CoursePage />} />
                 <Route path="/course/:lessonId" element={<LessonView />} />
                 <Route path="/crud-lab" element={<CrudLabPage />} />
