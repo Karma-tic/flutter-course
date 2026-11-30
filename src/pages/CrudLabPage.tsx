@@ -336,7 +336,7 @@ export const CrudLabPage: React.FC = () => {
             to="/"
             className="flex items-center gap-1.5 text-xs font-bold text-neutral-400 hover:text-white transition"
           >
-            <span className="hidden min-[400px]:inline">Roadmap</span>
+            <span className="hidden min-[400px]:inline">Course</span>
             <ChevronRight className="hidden h-3.5 w-3.5 text-neutral-600 min-[400px]:block" />
           </Link>
           <div className="flex items-center gap-2">

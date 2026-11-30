@@ -1,3 +1,4 @@
+import { ROADMAP_URL } from '../config/site';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -249,7 +250,7 @@ export const CertificationsPage: React.FC = () => {
             </div>
 
             <a
-              href="#/roadmap"
+              href={ROADMAP_URL}
               className="flex items-center gap-1.5 rounded-xl bg-flutter-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-flutter-700 shadow-xs"
             >
               <span>Explore Visual Roadmap</span>
