@@ -20,7 +20,7 @@ export const StudyPlannerModal: React.FC<StudyPlannerModalProps> = ({
 
   if (!isOpen) return null;
 
-  const totalCourseHours = 65; // Approx 61 lessons across 11 modules + projects + drills
+  const totalCourseHours = 65; // Approx. 11 platform parts including projects; the optional exam track is extra
   const daysNeeded = Math.ceil(totalCourseHours / selectedHours);
 
   const handleSave = (hours: number) => {
@@ -31,23 +31,24 @@ export const StudyPlannerModal: React.FC<StudyPlannerModalProps> = ({
   // 30 / 60 / 90 day schedule breakdown
   const plans = {
     30: [
-      { week: 'Week 1 (Days 1–7)', focus: 'Module 0 & 1: Dart Mastery & Tooling', hours: '14 hrs', desc: 'Syntax, null safety, OOP, collections, 25 practice problems.' },
-      { week: 'Week 2 (Days 8–14)', focus: 'Module 2 & 3: Flutter UI, Forms & Validation', hours: '15 hrs', desc: 'Layouts, Material 3, Student Details App form fields & validations.' },
-      { week: 'Week 3 (Days 15–21)', focus: 'Module 4 & 5 & 7: Lists, State & Android Core', hours: '18 hrs', desc: 'ListView.builder, Provider/BLoC, Android Lifecycle, Platform Channels & BroadcastReceivers.' },
-      { week: 'Week 4 (Days 22–30)', focus: 'Module 6, 9, 10 & Exam Hub', hours: '18 hrs', desc: 'SQLite, Timed Mock Tests (all 5), Discount calculation drill, Project polish.' },
+      { week: 'Week 1 (Days 1–7)', focus: 'Parts 1–3: The Platform, Internals & Toolchain', hours: '14 hrs', desc: 'What Flutter is, framework/engine/embedder, JIT vs AOT, flutter doctor, project anatomy, DevTools, packages and upgrades.' },
+      { week: 'Week 2 (Days 8–14)', focus: 'Parts 4–6: Reading Dart, the UI System, Input & Lists', hours: '15 hrs', desc: 'Null safety and async, layout constraints, theming, accessibility, forms, lazy lists and slivers.' },
+      { week: 'Week 3 (Days 15–21)', focus: 'Parts 7–8: Architecture, State, Data & Backends', hours: '18 hrs', desc: 'Routing and deep links, Provider/Riverpod/BLoC, storage, REST, Firebase, choosing a backend.' },
+      { week: 'Week 4 (Days 22–30)', focus: 'Parts 9–11: Native Platforms, Release & Projects', hours: '18 hrs', desc: 'Android lifecycle, Gradle, channels, background limits, iOS/web/desktop, signing, CI/CD, crash reporting, projects.' },
     ],
     60: [
-      { week: 'Weeks 1–2 (Days 1–15)', focus: 'Module 0 & 1: Dart Fundamentals from Scratch', hours: '20 hrs', desc: 'Zero-pressure foundational Dart, asynchronous coding, collections methods.' },
-      { week: 'Weeks 3–4 (Days 16–30)', focus: 'Module 2 & 3: UI, Material Design & Form Validation', hours: '20 hrs', desc: 'Scaffold, responsive layout, TextFormField, regex, error snacks.' },
-      { week: 'Weeks 5–6 (Days 31–45)', focus: 'Module 4, 5 & 7: Lists, State & Android Deep Dive', hours: '22 hrs', desc: 'Navigation, Provider, Riverpod, native Kotlin vs Flutter side-by-side.' },
-      { week: 'Weeks 7–8 (Days 46–60)', focus: 'Module 6, 8, 9, 10 & 5 Full Mock Tests', hours: '25 hrs', desc: 'Projects 1-8, clean architecture, performance profiling, exam revision.' },
+      { week: 'Weeks 1–2 (Days 1–15)', focus: 'Parts 1–4: Platform, Internals, Toolchain & Dart', hours: '20 hrs', desc: 'Relaxed pace through how Flutter works and the everyday tools, with enough Dart to read real code.' },
+      { week: 'Weeks 3–4 (Days 16–30)', focus: 'Parts 5–6: The UI System, Input & Lists', hours: '20 hrs', desc: 'Layout, theming, responsive design, animation, accessibility, forms and lists, with a hands-on task per lesson.' },
+      { week: 'Weeks 5–6 (Days 31–45)', focus: 'Parts 7–9: Architecture, Data & Native Platforms', hours: '22 hrs', desc: 'State management, backends and pricing, Android and iOS platform rules, platform channels and background work.' },
+      { week: 'Weeks 7–8 (Days 46–60)', focus: 'Parts 10–11: Release, Operations & Projects', hours: '25 hrs', desc: 'Testing, signing, store publishing, CI/CD, crash reporting, staged rollouts, and the real-world projects.' },
     ],
     90: [
-      { week: 'Month 1 (Days 1–30)', focus: 'Dart Fundamentals & Basic Flutter UI', hours: '30 hrs', desc: 'Solid foundation for absolute beginners with zero programming experience.' },
-      { week: 'Month 2 (Days 31–60)', focus: 'Forms, Lists, State Management & Networking', hours: '35 hrs', desc: 'Student Details project, Provider/BLoC, REST APIs, local SQLite databases.' },
-      { week: 'Month 3 (Days 61–90)', focus: 'Android Core, Advanced Projects & Company Exam Prep', hours: '35 hrs', desc: 'Platform channels, BroadcastReceivers, Services, 5 timed mock tests, interview drill.' },
+      { week: 'Month 1 (Days 1–30)', focus: 'The Platform, Its Tools and the UI System', hours: '30 hrs', desc: 'Parts 1–5: a solid foundation for absolute beginners, with no programming background assumed.' },
+      { week: 'Month 2 (Days 31–60)', focus: 'Input, Architecture, Data and Backends', hours: '35 hrs', desc: 'Parts 6–8: forms and lists, state management, storage, APIs, Firebase and choosing a backend.' },
+      { week: 'Month 3 (Days 61–90)', focus: 'Native Platforms, Release and Projects', hours: '35 hrs', desc: 'Parts 9–11, plus the optional exam track and mock tests if you have a placement exam coming up.' },
     ],
   };
+
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">

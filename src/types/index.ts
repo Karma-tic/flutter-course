@@ -27,9 +27,32 @@ export interface PracticeTask {
   solution: string;
 }
 
+/**
+ * Platform lens: the parts of a lesson that teach the platform itself,
+ * not just the code. Shown above the code in every core lesson.
+ */
+export interface PlatformTask {
+  title: string;
+  steps: string[];
+  expected: string;
+}
+
+export interface PlatformLens {
+  underTheHood: string;
+  atWork: string;
+  useWhen: string[];
+  avoidWhen: string[];
+  platformTask: PlatformTask;
+  scenario?: QuizQuestion;
+}
+
+export type ModuleTrack = 'core' | 'exam';
+
 export interface Lesson {
   id: string;
   moduleId: string;
+  originalModuleId?: string;
+  lens?: PlatformLens;
   title: string;
   description: string;
   order: number;
@@ -40,7 +63,7 @@ export interface Lesson {
   goal: string;
   simpleExplanation: string;
   analogy: string;
-  codeSnippet: string;
+  codeSnippet?: string;
   codeLanguage?: string;
   dartPadCode?: string;
   dartPadType?: 'dart' | 'flutter';
@@ -49,7 +72,7 @@ export interface Lesson {
   examAlerts: string[];
   tips?: string[];
   warnings?: string[];
-  practiceTask: PracticeTask;
+  practiceTask?: PracticeTask;
   quiz?: QuizQuestion[];
   quizQuestions?: QuizQuestion[];
 }
@@ -72,6 +95,8 @@ export interface Module {
   icon: string;
   lessons: LessonSummary[];
   examFocus?: boolean;
+  track?: ModuleTrack;
+  shortLabel?: string;
 }
 
 export interface CustomExamTopic {

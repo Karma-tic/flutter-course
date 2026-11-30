@@ -71,7 +71,7 @@ export const CertificationsPage: React.FC = () => {
           </div>
 
           <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed max-w-3xl">
-            Upon successfully mastering all 11 modules (61 lessons) and passing each concept quiz, you earn a verified client-side PDF certificate suitable for LinkedIn, personal portfolios, and interviews.
+            When you complete every part of the main course and pass each lesson quiz, you earn a verified client-side PDF certificate suitable for LinkedIn, personal portfolios, and interviews.
           </p>
 
           <div className="space-y-2 pt-2 border-t border-sky-100 dark:border-sky-950">

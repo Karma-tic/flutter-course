@@ -24,12 +24,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile }) => {
 
   // Find active module based on lessonId
   const activeLesson = allLessons.find((l) => l.id === lessonId);
-  const activeModuleId = activeLesson ? activeLesson.moduleId : 'module-0';
+  const activeModuleId = activeLesson ? activeLesson.moduleId : 'part-1';
 
   const [openModules, setOpenModules] = useState<Record<string, boolean>>({
     [activeModuleId]: true,
-    'module-0': true,
-    'module-1': true,
+    'part-1': true,
   });
 
   // Keep current active module expanded
@@ -139,16 +138,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ onCloseMobile }) => {
                     <div className="truncate">
                       <div className="flex items-center gap-1.5">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                          {module.id.toUpperCase()}
+                          {module.shortLabel || module.id.toUpperCase()}
                         </span>
-                        {module.examFocus && (
+                        {module.track === 'exam' && (
                           <span className="rounded bg-red-100 px-1 py-0.2 text-[9px] font-bold text-red-700 dark:bg-red-950 dark:text-red-300">
-                            Exam
+                            Exam prep
                           </span>
                         )}
                       </div>
                       <div className="truncate text-xs font-semibold text-neutral-900 dark:text-neutral-100">
-                        {module.title}
+                        {module.title.replace(/^[^:]+:\s*/, '')}
                       </div>
                     </div>
                   </div>
