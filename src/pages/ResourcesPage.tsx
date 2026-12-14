@@ -14,7 +14,7 @@ import { DeveloperToolsShowcase } from '../components/DeveloperToolsShowcase';
 
 export const ResourcesPage: React.FC = () => {
   const [mainTab, setMainTab] = useState<'catalog' | 'packages' | 'tools'>('catalog');
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedLevel, setSelectedLevel] = useState<string>('All');
   const [selectedFreeStatus, setSelectedFreeStatus] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -36,7 +36,7 @@ export const ResourcesPage: React.FC = () => {
 
   const filteredResources = resourcesData.filter((item) => {
     const matchesCat =
-      selectedCategory === 'All' || item.category === selectedCategory;
+      selectedCategory === 'All' || selectedCategory === '' || item.category === selectedCategory;
     const matchesLvl = selectedLevel === 'All' || item.level === selectedLevel;
     const matchesStatus =
       selectedFreeStatus === 'All' || item.freeStatus === selectedFreeStatus;
@@ -49,6 +49,18 @@ export const ResourcesPage: React.FC = () => {
 
     return matchesCat && matchesLvl && matchesStatus && matchesSearch;
   });
+
+  // Nothing is listed until the learner picks a kind or searches.
+  const choosing = selectedCategory === '' && searchQuery.trim() === '' && selectedLevel === 'All' && selectedFreeStatus === 'All';
+  const BLURB: Record<string, string> = {
+    Official: 'Docs and guides from the Flutter and Dart teams.',
+    Playground: 'Run code in the browser, nothing to install.',
+    YouTube: 'Channels that explain things well.',
+    Tutorials: 'Written walkthroughs and courses.',
+    'Open Source': 'Real apps to read and learn from.',
+    'Tools & Extensions': 'Editor add-ons and helpers.',
+    'Android Native': 'The Android side of things.',
+  };
 
   return (
     <div className="min-h-screen bg-neutral-50/50 py-10 dark:bg-neutral-950/40">
@@ -171,8 +183,32 @@ export const ResourcesPage: React.FC = () => {
               </div>
             </div>
 
+            {choosing && (
+              <section aria-labelledby="pick-res-h">
+                <h2 id="pick-res-h" className="text-xl font-semibold tracking-tight text-neutral-100">What are you looking for?</h2>
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {categories.filter((c) => c !== 'All').map((cat) => (
+                    <li key={cat}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCategory(cat)}
+                        className="flex h-full w-full flex-col items-start rounded-2xl border border-neutral-800 bg-neutral-900/50 p-5 text-left transition hover:-translate-y-0.5 hover:border-flutter-400/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-flutter-400"
+                      >
+                        <span className="text-xs text-neutral-500">{resourcesData.filter((r) => r.category === cat).length} picks</span>
+                        <span className="mt-2 font-semibold text-neutral-100">{cat}</span>
+                        <span className="mt-1 text-sm text-neutral-400">{BLURB[cat]}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" onClick={() => setSelectedCategory('All')} className="mt-4 inline-flex min-h-11 items-center rounded-full border border-neutral-700 px-4 text-sm text-neutral-200 hover:border-neutral-500">
+                  See all {resourcesData.length} at once
+                </button>
+              </section>
+            )}
+
             {/* Resources Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 ${choosing ? 'hidden' : ''}`}>
               {filteredResources.map((item) => (
                 <div
                   key={item.id}
@@ -241,7 +277,7 @@ export const ResourcesPage: React.FC = () => {
               ))}
             </div>
 
-            {filteredResources.length === 0 && (
+            {!choosing && filteredResources.length === 0 && (
               <div className="rounded-2xl border border-neutral-200 bg-white p-12 text-center text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900">
                 No resources match your search criteria. Try choosing &ldquo;All&rdquo; categories or a different keyword.
               </div>

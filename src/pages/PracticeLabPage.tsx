@@ -1,5 +1,6 @@
 import { BugHunterWidget } from '../components/BugHunterWidget';
 import React, { useState, useEffect } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import {
   Code2,
@@ -28,6 +29,7 @@ export const PracticeLabPage: React.FC = () => {
   // Dart Problems filter
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [searchProblem, setSearchProblem] = useState('');
+  const [openProblem, setOpenProblem] = useState<string | null>(null);
   const [revealedSolutions, setRevealedSolutions] = useState<Record<string, boolean>>(() => {
     try {
       const saved = localStorage.getItem('karmatix_practice_revealed_v1');
@@ -340,37 +342,44 @@ void initState() {
               </div>
             </div>
 
-            {/* Problems Grid */}
-            <div className="space-y-4">
+            {/* Problems: one open at a time */}
+            <div className="space-y-2">
               {filteredProblems.map((prob, idx) => {
                 const isRevealed = revealedSolutions[prob.id] ?? false;
+                const isOpen = openProblem === prob.id;
                 return (
                   <div
                     key={prob.id}
-                    className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs dark:border-neutral-800 dark:bg-neutral-900 space-y-4"
+                    className={`rounded-2xl border bg-neutral-900/60 transition-colors ${isOpen ? 'border-neutral-700' : 'border-neutral-800 hover:border-neutral-700'}`}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="rounded-md bg-flutter-50 px-2 py-0.5 text-[10px] font-bold uppercase text-flutter-700 dark:bg-flutter-950 dark:text-flutter-300">
-                          Problem #{idx + 1}
-                        </span>
-                        <span className="text-[11px] text-neutral-400">
-                          {prob.category}
-                        </span>
-                      </div>
-                      <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-bold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-                        {prob.difficulty}
+                    <button
+                      type="button"
+                      onClick={() => setOpenProblem(isOpen ? null : prob.id)}
+                      aria-expanded={isOpen}
+                      aria-controls={`prob-${prob.id}`}
+                      className="flex w-full items-center gap-4 rounded-2xl px-5 py-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-flutter-400"
+                    >
+                      <span className="w-6 shrink-0 text-xs text-neutral-500">{idx + 1}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold text-neutral-100">{prob.title}</span>
+                        <span className="block text-xs text-neutral-500">{prob.category}</span>
                       </span>
-                    </div>
-
-                    <div>
-                      <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
-                        {prob.title}
-                      </h3>
-                      <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed font-medium">
-                        {prob.description}
-                      </p>
-                    </div>
+                      <span className="hidden rounded-md bg-neutral-800 px-2 py-0.5 text-[11px] text-neutral-300 sm:inline">{prob.difficulty}</span>
+                      <ChevronDown className={`h-4 w-4 shrink-0 text-neutral-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    </button>
+                    <AnimatePresence initial={false}>
+                    {isOpen && (
+                    <motion.div
+                      id={`prob-${prob.id}`}
+                      key="body"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
+                      className="overflow-hidden"
+                    >
+                    <div className="space-y-4 px-5 pb-5">
+                    <p className="text-sm leading-relaxed text-neutral-300">{prob.description}</p>
 
                     {/* Starter Code */}
                     <div>
@@ -431,6 +440,10 @@ void initState() {
                         </div>
                       </div>
                     )}
+                    </div>
+                    </motion.div>
+                    )}
+                    </AnimatePresence>
                   </div>
                 );
               })}

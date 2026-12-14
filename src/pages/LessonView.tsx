@@ -18,7 +18,12 @@ import {
   Smile,
   Zap,
   Lock,
+  Cpu,
+  CodeXml,
+  Hammer,
+  ClipboardCheck,
 } from 'lucide-react';
+import { StepProvider, StepBar, Step, StepNav, LessonStep } from '../components/LessonSteps';
 import { allLessons } from '../data/curriculum';
 import { modules } from '../data/curriculum/modules';
 import { useProgress } from '../context/ProgressContext';
@@ -49,6 +54,11 @@ export const LessonView: React.FC = () => {
   const [noteText, setNoteText] = useState('');
   const [showSolution, setShowSolution] = useState(false);
   const [isEli5Mode, setIsEli5Mode] = useState(false);
+  const [step, setStep] = useState(0);
+  const [showAll, setShowAll] = useState<boolean>(() => {
+    try { return localStorage.getItem('fc-lesson-layout') === 'all'; } catch { return false; }
+  });
+  const stepTop = React.useRef<HTMLDivElement>(null);
 
   // Find current lesson
   const currentLesson =
@@ -77,6 +87,7 @@ export const LessonView: React.FC = () => {
     setNoteText(progress.notes[currentLesson.id] || '');
     setShowSolution(false);
     setIsEli5Mode(false);
+    setStep(0);
   }, [currentLesson.id]);
 
   const handleToggleComplete = () => {
@@ -139,6 +150,40 @@ export const LessonView: React.FC = () => {
     { id: 'concept-quiz', label: 'Check Your Understanding' },
     ...(hasExamAngle ? [{ id: 'exam-angle', label: 'Exam & Interview Angle (Optional)' }] : []),
   ].map((item, i) => ({ ...item, label: `${i + 1}. ${item.label}` }));
+
+  const hasTraps = Boolean(currentLesson.commonMistakes?.length || currentLesson.tips?.length);
+  const steps: LessonStep[] = [
+    { id: 'idea', label: 'The idea', icon: Lightbulb },
+    ...(lens ? [{ id: 'how', label: 'How it works', icon: Cpu }] : []),
+    ...(hasCode || showDartPad ? [{ id: 'code', label: 'In code', icon: CodeXml }] : []),
+    ...(hasTraps ? [{ id: 'traps', label: 'Traps', icon: AlertTriangle }] : []),
+    ...(lens || currentLesson.practiceTask ? [{ id: 'try', label: 'Try it', icon: Hammer }] : []),
+    { id: 'check', label: 'Check yourself', icon: ClipboardCheck },
+  ];
+  const sectionStep: Record<string, string> = {
+    goal: 'idea', explanation: 'idea', analogy: 'idea',
+    'under-the-hood': 'how', 'at-work': 'how', 'trade-offs': 'how',
+    'code-example': 'code', 'common-mistakes': 'traps',
+    'platform-task': 'try', 'practice-task': 'try', 'concept-quiz': 'check', 'exam-angle': 'check',
+  };
+  const goStep = (i: number) => {
+    setStep(i);
+    const top = stepTop.current;
+    if (top && top.getBoundingClientRect().top < 64) top.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+  const toggleAll = () => {
+    const next = !showAll;
+    setShowAll(next);
+    try { localStorage.setItem('fc-lesson-layout', next ? 'all' : 'steps'); } catch {}
+  };
+  const jumpTo = (sectionId: string) => (e: React.MouseEvent) => {
+    if (showAll) return;
+    e.preventDefault();
+    const i = steps.findIndex((st) => st.id === sectionStep[sectionId]);
+    if (i >= 0) setStep(i);
+    setTimeout(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  };
+  const isLastStep = showAll || step === steps.length - 1;
 
   return (
     <div className="flex min-h-screen bg-neutral-50/40 dark:bg-neutral-950/40">
@@ -305,7 +350,12 @@ export const LessonView: React.FC = () => {
 
           {/* Tab 1: Lesson Content */}
           {activeTab === 'lesson' ? (
+            <StepProvider steps={steps} current={Math.min(step, steps.length - 1)} showAll={showAll} go={goStep}>
+            <div ref={stepTop} className="mt-6 scroll-mt-20">
+              <StepBar onToggleAll={toggleAll} />
+            </div>
             <div className="mt-8 space-y-10 text-neutral-800 dark:text-neutral-200">
+              <Step id="idea">
               {/* ELI5 Mode Banner if active */}
               {isEli5Mode && (
                 <div className="rounded-2xl border-2 border-amber-400 bg-amber-50/90 p-5 shadow-xs dark:border-amber-700 dark:bg-amber-950/30 space-y-3 animate-fade-in">
@@ -379,8 +429,14 @@ export const LessonView: React.FC = () => {
                 </div>
               </div>
 
+              </Step>
+
               {/* Platform lens: how it works and where it fits */}
+              <Step id="how">
               {lens && <PlatformInsightSections lens={lens} />}
+              </Step>
+
+              <Step id="code">
 
               {/* Code, shown as an illustration of the concept */}
               {hasCode && (
@@ -443,6 +499,9 @@ export const LessonView: React.FC = () => {
                   </section>
                 )}
 
+              </Step>
+
+              <Step id="traps">
               {/* Common Mistakes */}
               {currentLesson.commonMistakes &&
                 currentLesson.commonMistakes.length > 0 && (
@@ -485,6 +544,9 @@ export const LessonView: React.FC = () => {
                 </div>
               )}
 
+              </Step>
+
+              <Step id="try">
               {/* Hands-on task on the real platform */}
               {lens && <PlatformTaskSection lens={lens} />}
 
@@ -535,6 +597,9 @@ export const LessonView: React.FC = () => {
                 </details>
               )}
 
+              </Step>
+
+              <Step id="check">
               {/* Concept Quiz */}
               <section id="concept-quiz">
                 <QuizWidget
@@ -569,8 +634,12 @@ export const LessonView: React.FC = () => {
                 </details>
               )}
 
+              </Step>
+
+              <StepNav />
+
               {/* End-of-Lesson Ko-fi Support Banner */}
-              <KofiLessonBanner />
+              {isLastStep && <KofiLessonBanner />}
 
               {/* Bottom Navigation (Prev / Next) */}
               <div className="flex items-center justify-between border-t border-neutral-200 pt-6 dark:border-neutral-800">
@@ -640,6 +709,7 @@ export const LessonView: React.FC = () => {
                 )}
               </div>
             </div>
+            </StepProvider>
           ) : (
             /* Tab 2: Personal Notes */
             <div className="mt-8 space-y-4">
@@ -684,6 +754,7 @@ export const LessonView: React.FC = () => {
             <a
               key={item.id}
               href={`#${item.id}`}
+              onClick={jumpTo(item.id)}
               className="block rounded-md px-2 py-1 text-neutral-600 transition hover:bg-neutral-100 hover:text-flutter-600 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-flutter-400"
             >
               {item.label}

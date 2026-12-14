@@ -1,12 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, CheckCircle2, Circle } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { siFlutter, siDart, siAndroid, siFirebase, siAndroidstudio } from 'simple-icons';
 import { BrandIcon } from '../components/BrandIcon';
 import { useProgress } from '../context/ProgressContext';
 import { allLessons, coreLessons } from '../data/curriculum';
 import { modules } from '../data/curriculum/modules';
 import { ROADMAP_URL } from '../config/site';
+import { PartPicker } from '../components/PartPicker';
 
 interface HomePageProps {
   onOpenPlanner?: () => void;
@@ -91,47 +92,13 @@ export const HomePage: React.FC<HomePageProps> = () => {
         </div>
       </section>
 
-      {/* Parts */}
+      {/* Parts: pick one, then see its lessons */}
       <section className="pt-14" aria-labelledby="parts-h">
         <h2 id="parts-h" className="text-2xl font-semibold tracking-tight text-neutral-100 sm:text-3xl">The course</h2>
         <p className="mt-2 max-w-2xl text-neutral-400">
-          Organised around the platform: what Flutter is and how it works, the tools around it, the systems it
-          runs on, and how apps are released and run.
+          {coreParts.length} parts, in order. Pick one to see its lessons.
         </p>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          {coreParts.map((part) => {
-            const lessons = allLessons.filter((l) => l.moduleId === part.id);
-            const partDone = lessons.filter((l) => done(l.id)).length;
-            return (
-              <article key={part.id} className="rounded-2xl border border-neutral-800 bg-neutral-900/40 p-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs text-ember-soft">{part.shortLabel}</span>
-                  <span className="text-xs text-neutral-500">{partDone}/{lessons.length} done</span>
-                </div>
-                <h3 className="mt-2 text-lg font-semibold text-neutral-100">{part.title.replace(/^[^:]+:\s*/, '')}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-neutral-400">{part.description}</p>
-                <ol className="mt-4 space-y-1">
-                  {lessons.map((l) => (
-                    <li key={l.id}>
-                      <Link
-                        to={`/course/${l.id}`}
-                        className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-sm text-neutral-300 transition-colors hover:bg-neutral-800 hover:text-neutral-100"
-                      >
-                        {done(l.id) ? (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-                        ) : (
-                          <Circle className="h-4 w-4 shrink-0 text-neutral-600" />
-                        )}
-                        <span className="truncate">{l.title}</span>
-                        <span className="ml-auto shrink-0 text-xs text-neutral-500">{l.durationMinutes}m</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-              </article>
-            );
-          })}
-        </div>
+        <PartPicker parts={coreParts} resumePartId={coreDone > 0 ? resume.moduleId : undefined} done={done} />
       </section>
 
       {/* Optional track */}

@@ -14,7 +14,7 @@ import { cheatSheetsData } from '../data/cheatSheetsData';
 import { CodeBlock } from '../components/CodeBlock';
 
 export const CheatSheetsPage: React.FC = () => {
-  const [activeCategory, setActiveCategory] = useState<string>('All');
+  const [activeCategory, setActiveCategory] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   const categories = [
@@ -29,7 +29,7 @@ export const CheatSheetsPage: React.FC = () => {
 
   const filteredSections = cheatSheetsData
     .filter(
-      (sec) => activeCategory === 'All' || sec.category === activeCategory
+      (sec) => activeCategory === 'All' || sec.category === activeCategory || (!activeCategory && searchQuery.trim() !== '')
     )
     .map((sec) => {
       const q = searchQuery.trim().toLowerCase();
@@ -93,6 +93,28 @@ export const CheatSheetsPage: React.FC = () => {
           </div>
         </div>
 
+        {/* First, pick a sheet. Nothing else shows until then. */}
+        {!activeCategory && !searchQuery.trim() && (
+          <section aria-labelledby="pick-sheet-h">
+            <h2 id="pick-sheet-h" className="text-xl font-semibold tracking-tight text-neutral-100">Which sheet do you need?</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {cheatSheetsData.map((sec) => (
+                <li key={sec.title}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveCategory(sec.category)}
+                    className="flex h-full w-full flex-col items-start rounded-2xl border border-neutral-800 bg-neutral-900/50 p-5 text-left transition hover:-translate-y-0.5 hover:border-flutter-400/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-flutter-400"
+                  >
+                    <span className="text-xs text-neutral-500">{sec.items.length} entries</span>
+                    <span className="mt-2 font-semibold text-neutral-100">{sec.title}</span>
+                    <span className="mt-1 text-sm text-neutral-400">{sec.items.slice(0, 3).map((i) => i.term).join(', ')} and more</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* Cheat Sheet Sections */}
         <div className="space-y-8">
           {filteredSections.map((section, sIdx) => (
@@ -144,7 +166,7 @@ export const CheatSheetsPage: React.FC = () => {
             </div>
           ))}
 
-          {filteredSections.length === 0 && (
+          {filteredSections.length === 0 && (activeCategory || searchQuery.trim()) && (
             <div className="rounded-2xl border border-neutral-200 bg-white p-12 text-center text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900">
               No matching cheat sheet items found for &ldquo;{searchQuery}&rdquo;.
             </div>
