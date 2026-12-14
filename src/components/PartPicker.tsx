@@ -87,7 +87,7 @@ export const PartPicker: React.FC<Props> = ({ parts, resumePartId, done }) => {
               </span>
               <span className="relative min-w-0 text-left">
                 <span className="block text-sm font-semibold text-neutral-100">{plainTitle(p.title)}</span>
-                <span className="block text-xs text-neutral-500">{d ? `${d} of ${ls.length} done` : `${ls.length} lessons`}</span>
+                <span className="block text-xs text-neutral-500">{d ? `${d} of ${ls.length} done` : `${ls.length} ${ls.length === 1 ? 'lesson' : 'lessons'}`}</span>
               </span>
             </button>
           );
