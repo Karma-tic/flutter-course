@@ -157,7 +157,7 @@ export const LessonView: React.FC = () => {
           <div className="relative w-80 max-w-[85vw] bg-white dark:bg-neutral-900 h-full z-10 shadow-xl flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-neutral-200 dark:border-neutral-800">
               <span className="font-bold text-sm text-neutral-900 dark:text-white">
-                Notes
+                Course
               </span>
               <button
                 onClick={() => setSidebarOpen(false)}
@@ -186,8 +186,8 @@ export const LessonView: React.FC = () => {
               >
                 <Menu className="h-4 w-4" />
               </button>
-              <Link to="/course" className="hover:underline">
-                Notes
+              <Link to="/" className="hover:underline">
+                Course
               </Link>
               <span>/</span>
               <span className="font-medium text-neutral-700 dark:text-neutral-300 truncate max-w-[150px] sm:max-w-none">
