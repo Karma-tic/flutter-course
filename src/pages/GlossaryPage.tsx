@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, BookOpen, Sparkles, Filter, Lightbulb } from 'lucide-react';
+import { Search, BookOpen, Sparkles, Filter, Lightbulb, ChevronDown } from 'lucide-react';
 import { glossaryData } from '../data/glossaryData';
 
 export const GlossaryPage: React.FC = () => {
@@ -95,7 +95,7 @@ export const GlossaryPage: React.FC = () => {
         </div>
 
         {/* Glossary Terms List */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 items-start gap-2 md:grid-cols-2">
           {filteredTerms.map((item, idx) => {
             const firstLetter = item.term[0].toUpperCase();
             const isFirstOfLetter =
@@ -103,48 +103,34 @@ export const GlossaryPage: React.FC = () => {
               filteredTerms[idx - 1].term[0].toUpperCase() !== firstLetter;
 
             return (
-              <div
-                key={item.id}
+              <details
+                key={item.id + (searchQuery.trim() ? '-q' : '')}
                 id={item.id}
-                className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs transition hover:border-flutter-400 hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700 space-y-3"
+                open={searchQuery.trim() ? true : undefined}
+                className="group rounded-2xl border border-neutral-800 bg-neutral-900/60 transition hover:border-neutral-700 open:border-neutral-700 open:bg-neutral-900"
               >
-                <div className="space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <span
-                      id={isFirstOfLetter ? `letter-${firstLetter}` : undefined}
-                      className="min-w-0 font-bold text-base text-neutral-900 [overflow-wrap:anywhere] dark:text-neutral-100"
-                    >
-                      {item.term}
-                    </span>
-                    <span
-                      className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
-                        item.category === 'Flutter'
-                          ? 'bg-flutter-50 text-flutter-700 dark:bg-flutter-950 dark:text-flutter-300'
-                          : item.category === 'Dart'
-                          ? 'bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300'
-                          : item.category === 'Android'
-                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                          : 'bg-purple-50 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
-                      }`}
-                    >
-                      {item.category}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed font-medium">
-                    {item.definition}
-                  </p>
-                </div>
-
-                {item.analogyOrTip && (
-                  <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-3 text-xs text-amber-950 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200 flex items-start gap-2">
-                    <Lightbulb className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
-                    <p className="italic leading-snug">
-                      &ldquo;{item.analogyOrTip}&rdquo;
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-flutter-400 [&::-webkit-details-marker]:hidden">
+                  <span
+                    id={isFirstOfLetter ? `letter-${firstLetter}` : undefined}
+                    className="min-w-0 scroll-mt-24 font-semibold text-neutral-100 [overflow-wrap:anywhere]"
+                  >
+                    {item.term}
+                  </span>
+                  <span className="flex shrink-0 items-center gap-2">
+                    <span className="text-[11px] text-neutral-500">{item.category}</span>
+                    <ChevronDown className="h-4 w-4 text-neutral-500 transition-transform group-open:rotate-180" />
+                  </span>
+                </summary>
+                <div className="space-y-3 px-5 pb-5">
+                  <p className="text-sm leading-relaxed text-neutral-300">{item.definition}</p>
+                  {item.analogyOrTip && (
+                    <p className="flex items-start gap-2 rounded-xl border border-amber-900/40 bg-amber-950/20 p-3 text-sm italic leading-snug text-amber-200">
+                      <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+                      {item.analogyOrTip}
                     </p>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+              </details>
             );
           })}
         </div>
